@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dance mirror — layout options</title>
+<style>
+  :root{
+    --bg:#0a0c0f; --card:#12151a; --line:#232a33; --ink:#e8ecf2; --mut:#8b94a3;
+    --cyan:#22d3ee; --lime:#a3e635; --pink:#f472b6; --amber:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:22px 22px 26px;background:var(--bg);color:var(--ink);
+    font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
+  h1{font-size:17px;margin:0 0 4px;letter-spacing:-.01em}
+  .sub{color:var(--mut);font-size:12.5px;margin:0 0 18px;max-width:78ch}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0}
+  .cap{padding:11px 13px 9px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .cap b{font-size:13.5px;font-weight:600}
+  .cap span.v{color:var(--mut);font-size:12px}
+  .tag{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;color:#0a0c0f;background:var(--cyan);
+    padding:2px 6px;border-radius:999px;font-weight:700}
+  .tag.warn{background:var(--amber)}
+  .mock{position:relative;aspect-ratio:16/9.4;background:#0e1116;overflow:hidden}
+  .mock .sk{position:absolute;inset:0;width:100%;height:100%}
+  .label{position:absolute;top:7px;left:9px;font-size:10px;letter-spacing:.05em;text-transform:uppercase;
+    color:#cfd6e0;background:rgba(10,12,15,.72);border:1px solid rgba(255,255,255,.08);
+    padding:2px 6px;border-radius:5px}
+  .hud{position:absolute;left:9px;right:9px;bottom:8px;display:flex;align-items:center;gap:6px}
+  .pill{font-size:10.5px;color:#d6dde8;background:rgba(10,12,15,.72);border:1px solid rgba(255,255,255,.09);
+    border-radius:6px;padding:3px 7px;white-space:nowrap}
+  .score{margin-left:auto;font-size:11px;font-weight:700;color:#06210f;background:var(--lime);
+    border-radius:6px;padding:3px 8px}
+  .dots{position:absolute;left:9px;right:9px;bottom:34px;display:flex;gap:3px}
+  .dots i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.13)}
+  .dots i.on{background:var(--cyan)}
+  .split{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
+  .pane{position:relative;overflow:hidden}
+  .pane+.pane{border-left:1px solid var(--line)}
+  .room{position:absolute;inset:0;background:
+    radial-gradient(120% 80% at 50% 10%,#1d232c 0%,#141920 55%,#0d1116 100%)}
+  .reelbg{position:absolute;inset:0;background:
+    radial-gradient(90% 70% at 62% 18%,#3b2a4d 0%,#241a30 45%,#120f18 100%)}
+  .pip{position:absolute;top:9px;right:9px;width:30%;aspect-ratio:16/10;border-radius:7px;overflow:hidden;
+    border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  .bars{position:absolute;right:9px;bottom:8px;width:34%;display:grid;gap:4px}
+  .bar{display:grid;grid-template-columns:34px 1fr;gap:5px;align-items:center;font-size:9px;color:#9aa4b2}
+  .bar .t{height:4px;border-radius:3px;background:rgba(255,255,255,.11);overflow:hidden}
+  .bar .t i{display:block;height:100%;border-radius:3px}
+  .col{position:relative;display:grid;gap:6px;align-content:center;padding:9px 10px;
+    background:rgba(10,12,15,.55);border-left:1px solid var(--line)}
+  .col h4{margin:0 0 2px;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:600}
+  .row{display:grid;grid-template-columns:38px 1fr 22px;gap:5px;align-items:center;font-size:9px;color:#9aa4b2}
+  .row .t{height:4px;border-radius:3px;background:rgba(255,255,255,.11);overflow:hidden}
+  .row .t i{display:block;height:100%;border-radius:3px}
+  .row b{font-size:9px;color:#cdd5e0;text-align:right;font-weight:600}
+  .note{padding:9px 13px 11px;color:var(--mut);font-size:12px;border-top:1px solid var(--line);min-height:52px}
+  .note b{color:#cdd5e0;font-weight:600}
+  .legend{display:flex;gap:14px;color:var(--mut);font-size:11.5px;margin:0 0 14px}
+  .legend i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+</style>
+</head>
+<body>
+<h1>Same learning loop, four ways to draw it</h1>
+<p class="sub">Everything below is the v1 loop: reel plays with speed control and an 8‑count, your webcam is live, skeletons are compared by joint angle. Only the layout changes. These are sketches of the real thing, not screenshots of a build.</p>
+<div class="legend">
+  <span><i style="background:var(--cyan)"></i>Reference Skeleton (from the reel)</span>
+  <span><i style="background:var(--lime)"></i>Your Keypoints (webcam)</span>
+</div>
+<div class="grid">
+
+  <figure class="card">
+    <div class="cap"><b>A · Overlay ghost</b><span class="tag">recommended</span><span class="v">full‑bleed camera, reference skeleton on your body</span></div>
+    <div class="mock">
+      <div class="room"></div>
+      <svg class="sk" id="skA"></svg>
+      <div class="label">you · live</div>
+      <div class="dots" id="dotsA"></div>
+      <div class="hud"><span class="pill">0.5×</span><span class="pill">loop 8‑count</span><span class="score">78</span></div>
+    </div>
+    <div class="note"><b>Best for actually learning.</b> You step into the shape instead of translating side to side. Hardest to read on the very first watch, and a lagging ghost looks broken.</div>
+  </figure>
+
+  <figure class="card">
+    <div class="cap"><b>B · Side by side</b><span class="v">two equal panels, one score</span></div>
+    <div class="mock">
+      <div class="split">
+        <div class="pane"><div class="reelbg"></div><div class="label">reel</div><svg class="sk" id="skB1"></svg></div>
+        <div class="pane"><div class="room"></div><div class="label">you</div><svg class="sk" id="skB2"></svg></div>
+      </div>
+      <div class="hud"><span class="pill">0.5×</span><span class="score">78</span></div>
+    </div>
+    <div class="note"><b>Best for the first minute.</b> Nobody is confused by which body is which, and it survives latency. But half your screen is a video you could just watch on YouTube.</div>
+  </figure>
+
+  <figure class="card">
+    <div class="cap"><b>C · Overlay + picture‑in‑picture reel</b><span class="v">ghost on you, source video small in the corner</span></div>
+    <div class="mock">
+      <div class="room"></div>
+      <svg class="sk" id="skC"></svg>
+      <div class="label">you · live</div>
+      <div class="pip"><div class="reelbg"></div><svg class="sk" id="skC2"></svg></div>
+      <div class="dots" id="dotsC"></div>
+      <div class="hud"><span class="pill">0.5×</span><span class="pill">mirror</span><span class="score">78</span></div>
+    </div>
+    <div class="note"><b>The compromise.</b> Ghost for space, corner video for style and context. Costs screen real estate and a second decode, but nothing else on this list teaches both shape <em>and</em> attack.</div>
+  </figure>
+
+  <figure class="card">
+    <div class="cap"><b>D · Coach view</b><span class="v">reel | you | live limb scores</span></div>
+    <div class="mock">
+      <div class="split" style="grid-template-columns:1fr 1fr .78fr">
+        <div class="pane"><div class="reelbg"></div><div class="label">reel</div><svg class="sk" id="skD1"></svg></div>
+        <div class="pane"><div class="room"></div><div class="label">you</div><svg class="sk" id="skD2"></svg></div>
+        <div class="col">
+          <h4>right now</h4>
+          <div class="row"><span>L arm</span><div class="t"><i style="width:41%;background:var(--amber)"></i></div><b>41</b></div>
+          <div class="row"><span>R arm</span><div class="t"><i style="width:86%;background:var(--lime)"></i></div><b>86</b></div>
+          <div class="row"><span>torso</span><div class="t"><i style="width:74%;background:var(--lime)"></i></div><b>74</b></div>
+          <div class="row"><span>L leg</span><div class="t"><i style="width:68%;background:var(--amber)"></i></div><b>68</b></div>
+          <div class="row"><span>R leg</span><div class="t"><i style="width:91%;background:var(--lime)"></i></div><b>91</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="note"><b>Best for drilling.</b> The panel says <em>which</em> limb is wrong, which is the only actionable feedback. Feels like a test, not a mirror, and the numbers are the least reliable part of the whole app.</div>
+  </figure>
+
+</div>
+<script>
+const REF = {
+  head:[50,13], neck:[50,22],
+  ls:[41,24], le:[29,18], lw:[19,8],
+  rs:[59,24], re:[71,29], rw:[80,19],
+  lh:[45,47], rh:[55,47],
+  lk:[40,67], la:[36,88],
+  rk:[60,65], ra:[64,87]
+};
+const YOU = {
+  head:[50,14], neck:[50,23],
+  ls:[41,25], le:[33,33], lw:[27,28],
+  rs:[59,25], re:[70,31], rw:[77,24],
+  lh:[45,48], rh:[55,48],
+  lk:[41,69], la:[37,90],
+  rk:[60,67], ra:[65,89]
+};
+const BONES = [['head','neck'],['neck','ls'],['neck','rs'],['ls','le'],['le','lw'],
+  ['rs','re'],['re','rw'],['neck','lh'],['neck','rh'],['lh','rh'],
+  ['lh','lk'],['lk','la'],['rh','rk'],['rk','ra']];
+
+function draw(id, pose, color, o={}){
+  const svg = document.getElementById(id);
+  if(!svg) return;
+  svg.setAttribute('viewBox','0 0 100 100');
+  svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+  const w = o.w || 2, op = o.op ?? 1;
+  const dash = o.dash ? ` stroke-dasharray="4 3"` : '';
+  let s = `<g stroke="${color}" fill="none" stroke-width="${w}" stroke-linecap="round"
+    stroke-linejoin="round" opacity="${op}"${dash}>`;
+  for(const [a,b] of BONES){
+    s += `<line x1="${pose[a][0]}" y1="${pose[a][1]}" x2="${pose[b][0]}" y2="${pose[b][1]}"/>`;
+  }
+  s += `<circle cx="${pose.head[0]}" cy="${pose.head[1]}" r="5.4"/>`;
+  const dots = o.dots === false ? '' :
+    Object.values(pose).map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.05" fill="${color}" stroke="none" opacity="${op}"/>`).join('');
+  return svg.innerHTML = s + dots + '</g>';
+}
+
+function dots(id,n){ const el=document.getElementById(id); if(!el)return;
+  el.innerHTML = Array.from({length:8},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('');
+}
+
+draw('skA', YOU, '#dbe4ee', {w:11, op:.14, dots:false});
+draw('skA', YOU, '#a3e635', {w:2.6, op:.5, dots:false});
+draw('skA', REF, '#22d3ee', {w:2.6, op:.95, dash:true});
+dots('dotsA',4);
+
+draw('skB1', REF, '#22d3ee', {w:3});
+draw('skB2', YOU, '#a3e635', {w:3});
+
+draw('skC', YOU, '#dbe4ee', {w:11, op:.14, dots:false});
+draw('skC', YOU, '#a3e635', {w:2.6, op:.5, dots:false});
+draw('skC', REF, '#22d3ee', {w:2.6, op:.95, dash:true});
+draw('skC2', REF, '#22d3ee', {w:4, dots:false});
+dots('dotsC',4);
+
+draw('skD1', REF, '#22d3ee', {w:3, dots:false});
+draw('skD2', YOU, '#a3e635', {w:3, dots:false});
+</script>
+</body>
+</html>
