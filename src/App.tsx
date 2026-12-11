@@ -10,6 +10,7 @@ const REF = "#22d3ee";
 const YOU = "#a3e635";
 const GATE = 70; // similarity that opens a step
 const HOLD = 400; // ms you must hold it
+const LINK_HINT = "Link import runs on the local dev server (it needs yt-dlp). On a deployed site, save the reel and drop the file.";
 
 type Phase = "upload" | "analyzing" | "ready" | "error";
 type Pt = [number, number] | null;
@@ -67,6 +68,9 @@ export default function App() {
   const [speed, setSpeed] = useState(0.5);
   const [mirror, setMirror] = useState(true);
   const [started, setStarted] = useState(false);
+  const [link, setLink] = useState("");
+  const [fetching, setFetching] = useState(false);
+  const [linkErr, setLinkErr] = useState("");
   const [{ step, gate, finished }, setStep] = useState<Step>({ step: 0, gate: true, finished: false });
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -99,8 +103,8 @@ export default function App() {
     setPhase("error");
   };
 
-  async function pick(file: File) {
-    if (!file.type.startsWith("video/")) return fail("That file isn't a video.");
+  async function pick(file: Blob) {
+    if (file.type && !file.type.startsWith("video/")) return fail("That file isn't a video.");
     if (file.size > MAX_MB * 1e6) return fail(`Keep reels under ${MAX_MB} MB.`);
 
     const v = reelRef.current!;
@@ -144,8 +148,27 @@ export default function App() {
     }
   }
 
-  async function start() {
-    const reel = reelRef.current!;
+  async function fromLink(e: React.FormEvent) {
+    e.preventDefault();
+    const url = link.trim();
+    if (!url || fetching) return;
+    setLinkErr("");
+    setFetching(true);
+    try {
+      const r = await fetch(`/api/reel?url=${encodeURIComponent(url)}`);
+      const type = r.headers.get("content-type") ?? "";
+      if (!r.ok) throw new Error(type.startsWith("text/plain") ? await r.text() : LINK_HINT);
+      if (!type.startsWith("video/")) throw new Error(LINK_HINT);
+      await pick(await r.blob());
+      setLink("");
+    } catch (err) {
+      setLinkErr(err instanceof Error ? err.message : "Couldn't load that link.");
+    } finally {
+      setFetching(false);
+    }
+  }
+
+  async function start() {    const reel = reelRef.current!;
     // play/pause inside the click unlocks audio for every later step
     const unlock = async () => {
       reel.muted = DEMO;
@@ -160,6 +183,9 @@ export default function App() {
       setStarted(true);
       return;
     }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      return fail("The camera needs https or localhost. Open http://localhost:5173 — the Network URL (192.168.x.x) is plain http and browsers block the camera there.");
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
@@ -171,8 +197,15 @@ export default function App() {
       await cam.play();
       await unlock();
       setStarted(true);
-    } catch {
-      fail("We need camera access for this. Allow the camera and try again.");
+    } catch (e) {
+      const name = e instanceof DOMException ? e.name : "";
+      fail(
+        name === "NotAllowedError" || name === "SecurityError"
+          ? "The browser blocked the camera for this site. Allow it in the address bar, then reload."
+          : name === "NotFoundError"
+            ? "No camera found. Plug one in or pick another input, then reload."
+            : "The camera didn't start. Close other apps using it (Zoom, Meet) and try again.",
+      );
     }
   }
 
@@ -357,11 +390,24 @@ export default function App() {
       <video ref={camRef} className="off" playsInline muted />
 
       {phase === "upload" && (
-        <label className="drop">
-          <input type="file" accept="video/*" onChange={(e) => e.target.files?.[0] && pick(e.target.files[0])} />
-          <strong>Choose a reel</strong>
-          <span>One dancer · full body · one shot · up to {MAX_S}s</span>
-        </label>
+        <>
+          <label className="drop">
+            <input type="file" accept="video/*" onChange={(e) => e.target.files?.[0] && pick(e.target.files[0])} />
+            <strong>Choose a reel</strong>
+            <span>One dancer · full body · one shot · up to {MAX_S}s</span>
+          </label>
+          <form className="or" onSubmit={fromLink}>
+            <span className="muted">or paste a link</span>
+            <input
+              type="url"
+              value={link}
+              onChange={(e) => setLink(e.target.value)}
+              placeholder="https://www.instagram.com/reel/…"
+              spellCheck={false}
+            />
+            <button disabled={fetching || !link.trim()}>{fetching ? "Fetching…" : "Load"}</button>
+            {linkErr && <p className="err">{linkErr}</p>}
+          </form>        </>
       )}
 
       {phase === "analyzing" && (

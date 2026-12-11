@@ -3,7 +3,9 @@ import type { Frame, Pose } from "./pose";
 
 // Served from public/ so the app works offline and the wasm matches the installed package.
 const WASM = "/wasm";
-const MODEL = "/models/pose_landmarker_lite.task";
+// A/B the model without a rebuild: ?model=full or ?model=heavy (default lite).
+const variant = new URLSearchParams(location.search).get("model");
+const MODEL = `/models/pose_landmarker_${variant === "full" || variant === "heavy" ? variant : "lite"}.task`;
 
 export type Engine = { reel: PoseLandmarker; live: PoseLandmarker };
 

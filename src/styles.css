@@ -54,6 +54,44 @@ header p { margin: 0; color: var(--mut); font-size: 13.5px; max-width: 64ch; }
 .drop strong { font-size: 15px; }
 .drop span { color: var(--mut); font-size: 12.5px; }
 
+.or {
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.or input {
+  flex: 1 1 260px;
+  min-width: 0;
+  background: #0e1116;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 11px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.or input:focus { outline: none; border-color: #2b5866; }
+.or input::placeholder { color: #5d6674; }
+.or button {
+  background: #1a222c;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.or button:hover:not(:disabled) { border-color: #3a4653; }
+.or button:disabled { opacity: 0.45; cursor: default; }
+.or .err { flex: 1 0 100%; margin: 2px 0 0; color: #fca5a5; font-size: 12.5px; }
+
 /* ---------- analyzing ---------- */
 
 .panel {

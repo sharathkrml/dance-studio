@@ -11,6 +11,8 @@ npm run check      # pose math self-check
 npm run build
 ```
 
+`?model=full` or `?model=heavy` swaps the pose model (default `lite`) to A/B accuracy on the same reel.
+
 ## What it does
 
 1. **Upload** a reel — one dancer, full body, one continuous shot, ≤30 s.
@@ -22,6 +24,17 @@ npm run build
    step plays, audio and all, then stops at the next pose and waits again.
    The score is the mean joint-angle error across arms, torso and legs, 0–100.
    **Skip step** is the escape hatch when a pose won't land.
+
+## Instagram links
+
+Paste `instagram.com/reel/…` instead of a file. Instagram won't hand a reel to a browser — no
+`og:video`, no CORS, login wall — so the **dev server** pulls it with `yt-dlp` and the browser
+gets the bytes (`/api/reel` in `vite.config.ts`). Needs `yt-dlp` on PATH; ~20–40 s per reel.
+
+This does not exist on a static deployment: there is nowhere to run `yt-dlp`. The box shows up
+anyway and says so when you use it there. Deploying with link import would mean a serverless
+function bundling `yt-dlp`, plus Instagram cookies for anything that isn't public — and it will
+still get blocked from datacenter IPs. Files are the deployable path.
 
 ## Shape of the code
 
